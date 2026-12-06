@@ -15,7 +15,7 @@ def ball(n,l,s,m):
  return o
 def main():
  av=sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
- p=argparse.ArgumentParser(); p.add_argument("--output",default="production/assets/hero.blend"); p.add_argument("--render-preview",default=""); a=p.parse_args(av)
+ p=argparse.ArgumentParser(); p.add_argument("--output",default="production/assets/hero.blend"); p.add_argument("--render-preview",default=""); p.add_argument("--engine",choices=["CYCLES","BLENDER_EEVEE_NEXT"],default="CYCLES"); a=p.parse_args(av)
  bpy.ops.object.select_all(action="SELECT"); bpy.ops.object.delete(use_global=False)
  blue=mat("REVOX Blue",(.025,.18,.55),.35); dark=mat("Graphite",(.025,.035,.06),.2); skin=mat("Skin",(.62,.36,.23)); white=mat("Eye White",(.95,.98,1)); iris=mat("Iris",(.02,.3,.85))
  bpy.ops.object.armature_add(enter_editmode=True); rig=bpy.context.object; rig.name="REVOX_Hero_Rig"; eb=rig.data.edit_bones; eb[0].name="root"; eb[0].head=(0,0,0); eb[0].tail=(0,0,.8)
@@ -33,7 +33,8 @@ def main():
  scene=bpy.context.scene; scene.frame_start=1; scene.frame_end=48; scene.render.fps=24
  for f,ang in ((1,0),(24,.035),(48,0)):
   rig.pose.bones["head"].rotation_mode="XYZ"; rig.pose.bones["head"].rotation_euler[1]=ang; rig.pose.bones["head"].keyframe_insert(data_path="rotation_euler",frame=f)
- scene.render.engine="BLENDER_EEVEE_NEXT"; scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=50
+ scene.render.engine=a.engine; scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=50
+ if a.engine=="CYCLES": scene.cycles.device="CPU"; scene.cycles.samples=8
  bpy.ops.object.camera_add(location=(3,-6,2.2)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,1))-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
  bpy.ops.object.light_add(type="AREA",location=(1,-4,5)); bpy.context.object.data.energy=700
  bpy.ops.object.light_add(type="AREA",location=(-3,1,2)); bpy.context.object.data.energy=450
