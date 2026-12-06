@@ -1,0 +1,46 @@
+name: REVOX Cloud CPU preview render
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+          blender --version
+          ffmpeg -version
+      - name: Install REVOX pipeline
+        run: python -m pip install -e .
+      - name: Build character and render short CPU preview
+        run: python -m revox_studio.pipeline --blender blender --render-preview
+      - name: Validate MP4
+        run: python -m revox_studio.video_qa production/renders/hero-preview.mp4 --min-duration 1
+      - name: Upload downloadable preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: revox-animation-preview-mp4
+          path: |
+            production/renders/hero-preview.mp4
+            production/assets/hero.blend
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish video player on dashboard
+        run: |
+          mkdir -p dashboard/media
+          cp production/renders/hero-preview.mp4 dashboard/media/demo.mp4
+      - name: Publish dashboard and MP4
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dashboard
+          keep_files: true
