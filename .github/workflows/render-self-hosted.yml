@@ -8,9 +8,7 @@ on:
         type: boolean
         default: true
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 jobs:
   render:
     # Requires a separately registered self-hosted runner labelled linux and blender.
@@ -42,18 +40,12 @@ jobs:
             production/renders/hero-preview.mp4
           if-no-files-found: error
           retention-days: 14
-      - name: Publish preview to dashboard
+      - name: Publish playable MP4 and dashboard
         if: ${{ inputs.render_preview }}
-        run: |
-          mkdir -p dashboard/media
-          cp production/renders/hero-preview.mp4 dashboard/media/demo.mp4
-      - uses: actions/configure-pages@v5
-        if: ${{ inputs.render_preview }}
-      - uses: actions/upload-pages-artifact@v3
-        if: ${{ inputs.render_preview }}
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: dashboard
-      - name: Deploy dashboard with playable MP4
-        if: ${{ inputs.render_preview }}
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dashboard
+          destination_dir: .
+          keep_files: true
