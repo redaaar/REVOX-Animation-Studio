@@ -28,3 +28,11 @@ Run:
 `python -m revox_studio.video_qa production/renders/hero-preview.mp4 --min-duration 1`
 Add `--require-audio` for final dialogue videos. This checks stream metadata, not artistic
 quality, Arabic pronunciation, lip-sync quality or visual continuity; those need human review.
+
+
+## Free-first cloud CPU preview
+A separate `render-cloud-preview.yml` workflow uses a temporary GitHub-hosted Ubuntu runner,
+installs Blender and FFmpeg, renders the short preview with Cycles CPU, validates the MP4,
+uploads a downloadable Actions artifact, and republishes the dashboard with an embedded player.
+It is a small proof-of-pipeline render, not a GPU render farm or a suitable guarantee for
+20–30 minute episode production. Public repository runner allowances and GitHub policy apply.
