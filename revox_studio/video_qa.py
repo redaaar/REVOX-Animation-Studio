@@ -2,9 +2,9 @@
 import argparse,json,shutil,subprocess,sys
 from pathlib import Path
 def inspect(path:Path,ffprobe="ffprobe",min_duration=0.0,require_audio=False):
+ if not path.is_file() or path.stat().st_size==0: raise FileNotFoundError(path)
  exe=shutil.which(ffprobe)
  if not exe: raise RuntimeError("ffprobe executable not found")
- if not path.is_file() or path.stat().st_size==0: raise FileNotFoundError(path)
  p=subprocess.run([exe,"-v","error","-show_entries","format=duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels","-of","json",str(path)],capture_output=True,text=True,check=True)
  data=json.loads(p.stdout); streams=data.get("streams",[]); video=next((s for s in streams if s.get("codec_type")=="video"),None); audio=next((s for s in streams if s.get("codec_type")=="audio"),None)
  if not video: raise ValueError("MP4 has no video stream")
