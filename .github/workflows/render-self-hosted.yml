@@ -1,0 +1,23 @@
+name: REVOX Blender render (self-hosted)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-character:
+    # Requires a registered runner with labels self-hosted, linux, blender.
+    runs-on: [self-hosted, linux, blender]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Blender
+        run: blender --version
+      - name: Build character project
+        run: python -m revox_studio.pipeline
+      - name: Upload Blender project
+        uses: actions/upload-artifact@v4
+        with:
+          name: revox-hero-blend
+          path: production/assets/hero.blend
+          if-no-files-found: error
+          retention-days: 7
