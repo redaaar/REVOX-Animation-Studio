@@ -1,12 +1,56 @@
-"""Build the Blender character asset on a machine with Blender installed."""
-import argparse,shutil,subprocess
+"""Build the Blender character and encode a portable MP4 preview with FFmpeg."""
+import argparse
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
+
+
 def main():
- p=argparse.ArgumentParser(); p.add_argument("--blender",default="blender"); p.add_argument("--render-preview",action="store_true"); p.add_argument("--blend",type=Path,default=Path("production/assets/hero.blend")); p.add_argument("--preview",type=Path,default=Path("production/renders/hero-preview.mp4")); a=p.parse_args()
- if not shutil.which(a.blender):raise SystemExit("Blender executable not found")
- a.blend.parent.mkdir(parents=True,exist_ok=True); cmd=[a.blender,"-b","-P","blender/create_character.py","--","--output",str(a.blend)]
- if a.render_preview:cmd += ["--render-preview",str(a.preview)]
- subprocess.run(cmd,check=True)
- if not a.blend.is_file():raise SystemExit("Blender did not create the .blend")
- print("PIPELINE_OK",a.blend)
-if __name__=="__main__":main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--blender", default="blender")
+    parser.add_argument("--render-preview", action="store_true")
+    parser.add_argument("--blend", type=Path, default=Path("production/assets/hero.blend"))
+    parser.add_argument("--preview", type=Path, default=Path("production/renders/hero-preview.mp4"))
+    args = parser.parse_args()
+
+    blender = shutil.which(args.blender)
+    if not blender:
+        raise SystemExit("Blender executable not found")
+    args.blend.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="revox-frames-") as temp_dir:
+        frames_dir = Path(temp_dir) / "frames"
+        command = [
+            blender, "-b", "-P", "blender/create_character.py", "--",
+            "--output", str(args.blend),
+        ]
+        if args.render_preview:
+            command += ["--render-preview", str(frames_dir)]
+        subprocess.run(command, check=True)
+
+        if not args.blend.is_file():
+            raise SystemExit(f"Blender did not create the project: {args.blend}")
+
+        if args.render_preview:
+            ffmpeg = shutil.which("ffmpeg")
+            if not ffmpeg:
+                raise SystemExit("FFmpeg executable not found")
+            args.preview.parent.mkdir(parents=True, exist_ok=True)
+            pattern = str(frames_dir / "frame_%04d.png")
+            encode = [
+                ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
+                "-framerate", "24", "-i", pattern,
+                "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart", str(args.preview),
+            ]
+            subprocess.run(encode, check=True)
+            if not args.preview.is_file() or args.preview.stat().st_size == 0:
+                raise SystemExit("FFmpeg did not create a non-empty MP4")
+            print("PREVIEW_OK", args.preview)
+
+    print("PIPELINE_OK", args.blend)
+
+
+if __name__ == "__main__":
+    main()
