@@ -40,6 +40,9 @@ def main():
  bpy.ops.object.light_add(type="AREA",location=(-3,1,2)); bpy.context.object.data.energy=450
  out=Path(a.output).resolve(); out.parent.mkdir(parents=True,exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=str(out))
  if a.render_preview:
-  target=Path(a.render_preview).resolve(); target.parent.mkdir(parents=True,exist_ok=True); scene.render.image_settings.file_format="FFMPEG"; scene.render.ffmpeg.format="MPEG4"; scene.render.filepath=str(target); bpy.ops.render.render(animation=True)
+  frames=Path(a.render_preview).resolve(); frames.mkdir(parents=True,exist_ok=True)
+  scene.render.image_settings.file_format="PNG"
+  scene.render.filepath=str(frames / "frame_")
+  bpy.ops.render.render(animation=True)
  print("REVOX_CHARACTER_BUILT",out)
 if __name__=="__main__":main()
