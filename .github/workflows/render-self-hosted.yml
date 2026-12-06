@@ -1,23 +1,59 @@
 name: REVOX Blender render (self-hosted)
 on:
   workflow_dispatch:
+    inputs:
+      render_preview:
+        description: Build and render a short MP4 preview
+        required: true
+        type: boolean
+        default: true
 permissions:
   contents: read
+  pages: write
+  id-token: write
 jobs:
-  build-character:
-    # Requires a registered runner with labels self-hosted, linux, blender.
+  render:
+    # Requires a separately registered self-hosted runner labelled linux and blender.
     runs-on: [self-hosted, linux, blender]
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Check Blender
-        run: blender --version
-      - name: Build character project
-        run: python -m revox_studio.pipeline
-      - name: Upload Blender project
+      - name: Check render tools
+        run: |
+          blender --version
+          ffmpeg -version
+          ffprobe -version
+      - name: Build character and optional MP4 preview
+        run: |
+          if [ "${{ inputs.render_preview }}" = "true" ]; then
+            python -m revox_studio.pipeline --render-preview
+          else
+            python -m revox_studio.pipeline
+          fi
+      - name: Verify preview MP4
+        if: ${{ inputs.render_preview }}
+        run: python -m revox_studio.video_qa production/renders/hero-preview.mp4 --min-duration 1
+      - name: Upload render artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: revox-hero-blend
-          path: production/assets/hero.blend
+          name: revox-character-render
+          path: |
+            production/assets/hero.blend
+            production/renders/hero-preview.mp4
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+      - name: Publish preview to dashboard
+        if: ${{ inputs.render_preview }}
+        run: |
+          mkdir -p dashboard/media
+          cp production/renders/hero-preview.mp4 dashboard/media/demo.mp4
+      - uses: actions/configure-pages@v5
+        if: ${{ inputs.render_preview }}
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ inputs.render_preview }}
+        with:
+          path: dashboard
+      - name: Deploy dashboard with playable MP4
+        if: ${{ inputs.render_preview }}
+        id: deployment
+        uses: actions/deploy-pages@v4
