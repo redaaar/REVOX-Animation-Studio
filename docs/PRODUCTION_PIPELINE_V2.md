@@ -1,0 +1,22 @@
+# Production pipeline v2
+
+Implemented source files:
+- Blender procedural character builder: humanoid geometry, named armature bones, bone-parented
+  body parts, eyes, a MouthOpen shape key, and a starter head idle animation.
+- Piper TTS adapter: generates WAV dialogue files from CSV when Piper and an Arabic ONNX voice
+  are installed separately.
+- FFmpeg editor: concatenates rendered shots and optionally adds narration.
+- Blender pipeline runner: saves a reusable .blend and optionally renders a preview.
+
+Commands:
+- python -m revox_studio.pipeline
+- python -m revox_studio.pipeline --render-preview
+- python -m revox_studio.audio --script dialogue.csv --model models/arabic.onnx
+- python -m revox_studio.edit --clips shot1.mp4 shot2.mp4 --audio narration.wav
+
+Limits: this is starter geometry, not a finished character. Bone parenting is not deformation
+skinning; hands, hair, clothing, facial expression shapes, viseme timing, and Arabic lip-sync
+remain future work. Piper needs an external Arabic voice model and its quality/license must be
+checked. FFmpeg assembly has not yet been tested with real episode footage. Full 20–30 minute
+MP4 production has not been rendered or validated. A cloud render requires a separately
+provisioned self-hosted worker; GitHub Actions is not a free GPU render farm.
