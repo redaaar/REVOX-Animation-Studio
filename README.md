@@ -1,20 +1,35 @@
 # REVOX Animation Studio
 
-Free-first toolkit for planning and organizing Arabic 3D animation production.
+Free-first toolkit for planning and producing Arabic 3D animation.
 
-**Stage: MVP foundation.** This repository does not yet generate a finished 20–30 minute episode. Full rendering requires a Blender worker with sufficient compute, memory, and storage.
+**Current stage: production pipeline prototype.** It includes episode planning, a procedural
+Blender character starter, a Piper TTS adapter, FFmpeg assembly, a video metadata QA command,
+and a GitHub Pages operations dashboard. It does not yet produce a finished 20–30 minute episode.
 
-## Quick start (Python 3.11+)
+## Dashboard
+After GitHub Pages deployment, open:
+https://redaaar.github.io/REVOX-Animation-Studio/
+
+The dashboard shows recent GitHub workflow activity and the real project-stage status.
+A playable/downloadable preview appears only after a configured render worker successfully
+renders and publishes it.
+
+## Quick start
 ```bash
 python -m pip install -e .
-revox-studio new-episode --title "الحلقة التجريبية" --number 1
-revox-studio validate production/episodes/episode-001
+python -m revox_studio.cli new-episode --title "الحلقة التجريبية" --number 1
+python -m revox_studio.cli validate production/episodes/episode-001
 ```
 
-## Structure
-- `revox_studio/`: episode planning CLI and validation
-- `blender/`: procedural Blender preview script
-- `production/`: episode packages and render guidance
-- `.github/workflows/`: CI and weekly preparation
+## Media pipeline
+- Build character: `python -m revox_studio.pipeline`
+- Render preview: `python -m revox_studio.pipeline --render-preview`
+- Check MP4: `python -m revox_studio.video_qa production/renders/hero-preview.mp4 --min-duration 1`
+- Arabic voice: `python -m revox_studio.audio --script dialogue.csv --model models/arabic.onnx`
+- Assemble shots: `python -m revox_studio.edit --clips shot1.mp4 shot2.mp4 --audio narration.wav`
 
-GitHub Actions handles lightweight automation, not a guaranteed free render farm. Never commit API keys or large render files. See [production pipeline](docs/PRODUCTION_PIPELINE.md) and [LICENSE](LICENSE).
+## Important
+A render worker must be separately provisioned and registered as a self-hosted GitHub Actions
+runner. GitHub Actions is not a guaranteed free GPU render farm. The current character is
+starter geometry; professional sculpting, skin deformation, full facial expressions, Arabic
+viseme alignment and production-quality animation remain under development.
