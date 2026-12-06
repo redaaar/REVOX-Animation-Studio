@@ -1,20 +1,27 @@
 # REVOX dashboard and video delivery
 
-The Arabic dashboard is deployed from `dashboard/` by the GitHub Pages workflow.
-It polls the public GitHub Actions API for recent workflow runs and the latest commit.
-
-Expected site URL after the first successful Pages deployment:
+The Arabic dashboard source lives in `dashboard/`. GitHub Actions publishes it to the
+`gh-pages` branch. The expected site URL is:
 https://redaaar.github.io/REVOX-Animation-Studio/
 
-The dashboard does not invent render progress. The preview player appears only after
-`render-self-hosted.yml` successfully renders, verifies and publishes
-`dashboard/media/demo.mp4`. The workflow also uploads the .blend and MP4 as a
-downloadable Actions artifact.
+## One-time GitHub Pages setup
+After the first successful dashboard publish, open the repository Settings → Pages.
+Under Build and deployment, choose **Deploy from a branch**, select branch **gh-pages**
+and folder **/(root)**, then Save. GitHub Pages account/repository eligibility still applies.
+The URL becomes active after GitHub finishes its first deployment.
 
-## Render worker requirement
-Register a machine as a GitHub Actions self-hosted runner with labels `linux` and
-`blender`, and install Blender, FFmpeg, ffprobe and Python project dependencies.
-GitHub-hosted free runners are not treated as a free GPU render service.
+The dashboard polls the public GitHub Actions API and shows recent runs and latest commit.
+It displays a video player only when `dashboard/media/demo.mp4` exists.
+
+## Render and publish a preview
+Register a separate machine as a GitHub Actions self-hosted runner with labels `linux`
+and `blender`. Install Blender, FFmpeg, ffprobe and project dependencies. Then open
+Actions → REVOX Blender render (self-hosted) → Run workflow. The preview job builds a
+Blender character, renders a short MP4, validates its streams/duration, uploads downloadable
+Actions artifacts, and publishes the preview into the dashboard.
+
+GitHub-hosted free runners are not a guaranteed free GPU render service. The render workflow
+does not start until a matching self-hosted worker is connected.
 
 ## MP4 validation
 Run:
