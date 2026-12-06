@@ -18,12 +18,12 @@ def create_episode(title: str, number: int, root: Path) -> Path:
         "pipeline": {k: "pending" for k in
             ("script", "storyboard", "assets", "animation", "voice", "render", "edit", "review")}
     }
-    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (folder / "story.md").write_text(
-        f"# {title}\\n\\n## الفكرة الرئيسية\\nاكتب ملخص الحلقة هنا.\\n\\n"
-        "## الشخصيات\\n- الاسم والوصف والدافع\\n\\n## السيناريو والحوار\\nاكتب المشاهد بالعربية الفصحى.\\n",
+        f"# {title}\n\n## الفكرة الرئيسية\nاكتب ملخص الحلقة هنا.\n\n"
+        "## الشخصيات\n- الاسم والوصف والدافع\n\n## السيناريو والحوار\nاكتب المشاهد بالعربية الفصحى.\n",
         encoding="utf-8")
-    (folder / "voice-ar.txt").write_text("# الحوار الصوتي\\n\\nضع اسم المتحدث قبل كل جملة.\\n", encoding="utf-8")
+    (folder / "voice-ar.txt").write_text("# الحوار الصوتي\n\nضع اسم المتحدث قبل كل جملة.\n", encoding="utf-8")
     with (folder / "shot-list.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["shot_id", "scene", "description", "camera", "duration_seconds", "status"])
@@ -70,7 +70,7 @@ def main():
     else:
         errors = validate_episode(args.folder)
         if errors:
-            print("\\n".join(f"ERROR: {e}" for e in errors))
+            print("\n".join(f"ERROR: {e}" for e in errors))
             raise SystemExit(1)
         print(f"OK: {args.folder}")
 
