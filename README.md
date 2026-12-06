@@ -3,16 +3,16 @@
 Free-first toolkit for planning and producing Arabic 3D animation.
 
 **Current stage: production pipeline prototype.** It includes episode planning, a procedural
-Blender character starter, a Piper TTS adapter, FFmpeg assembly, a video metadata QA command,
-and a GitHub Pages operations dashboard. It does not yet produce a finished 20–30 minute episode.
+Blender character starter, a Piper TTS adapter, FFmpeg assembly, an MP4 metadata QA command,
+and an Arabic operations dashboard. It does not yet produce a finished 20–30 minute episode.
 
 ## Dashboard
-After GitHub Pages deployment, open:
+Expected URL after publishing and one-time GitHub Pages setup:
 https://redaaar.github.io/REVOX-Animation-Studio/
 
-The dashboard shows recent GitHub workflow activity and the real project-stage status.
+The dashboard shows recent GitHub workflow activity and actual project-stage status.
 A playable/downloadable preview appears only after a configured render worker successfully
-renders and publishes it.
+renders, validates and publishes it.
 
 ## Quick start
 ```bash
