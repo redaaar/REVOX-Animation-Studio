@@ -1,0 +1,17 @@
+{
+  "id": "WORLD-001",
+  "name_ar": "اسم العالم",
+  "genre": "adventure",
+  "visual_style": "وصف الأسلوب البصري",
+  "locations": [
+    {
+      "id": "LOC-001",
+      "name_ar": "الموقع الأول",
+      "description": "وصف المكان",
+      "blend_file": "",
+      "lighting_notes": ""
+    }
+  ],
+  "palette_notes": [],
+  "license_records": []
+}
