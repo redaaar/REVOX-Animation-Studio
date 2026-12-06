@@ -15,7 +15,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile Python
-        run: python -m compileall -q revox_studio
+        run: python -m compileall -q revox_studio tests
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
       - name: Create and validate sample episode
         run: |
           python -m revox_studio.cli new-episode --title "اختبار الاستوديو" --number 999 --root /tmp/revox-episodes
