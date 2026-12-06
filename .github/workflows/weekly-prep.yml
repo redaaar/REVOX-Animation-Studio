@@ -1,0 +1,25 @@
+name: REVOX Weekly Production Preparation
+on:
+  schedule:
+    - cron: "0 10 * * 3"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build weekly production brief
+        run: |
+          WEEK="$(date -u +%G-W%V)"
+          mkdir -p build/weekly
+          printf '# REVOX Weekly Production Brief\n\nWeek: %s\n\n- Script and dialogue review (Arabic)\n- Storyboard and shot list\n- Character/environment asset check\n- Animation blocking\n- Voice and sound preparation\n- Preview render and QA\n\nThis workflow creates a checklist only; it does not render a full episode.\n' "$WEEK" > build/weekly/production-brief.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revox-weekly-production-brief
+          path: build/weekly/
+          retention-days: 14
