@@ -1,0 +1,19 @@
+{
+  "id": "CHAR-001",
+  "name_ar": "اسم الشخصية",
+  "role": "protagonist",
+  "visual_description": "وصف الشكل والملابس والألوان",
+  "personality": ["صفة 1", "صفة 2"],
+  "voice_profile": {
+    "language": "ar",
+    "dialect": "الفصحى",
+    "pitch": "medium",
+    "pace": "medium"
+  },
+  "model": {
+    "blend_file": "",
+    "rig": "",
+    "license": "record source and license before production"
+  },
+  "continuity_notes": []
+}
