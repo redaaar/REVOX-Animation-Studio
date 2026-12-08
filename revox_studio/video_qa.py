@@ -8,6 +8,9 @@ import sys
 from pathlib import Path
 
 
+FFPROBE_TIMEOUT_SECONDS = 60
+
+
 def inspect(path: Path, ffprobe="ffprobe", min_duration=0.0, require_audio=False):
     if not path.is_file() or path.stat().st_size == 0:
         raise FileNotFoundError(path)
@@ -18,14 +21,21 @@ def inspect(path: Path, ffprobe="ffprobe", min_duration=0.0, require_audio=False
     if not exe:
         raise RuntimeError("ffprobe executable not found")
 
-    result = subprocess.run(
-        [
-            exe, "-v", "error", "-show_entries",
-            "format=duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels",
-            "-of", "json", str(path),
-        ],
-        capture_output=True, text=True, check=True,
-    )
+    try:
+        result = subprocess.run(
+            [
+                exe, "-v", "error", "-show_entries",
+                "format=duration,size:stream=codec_type,codec_name,width,height,sample_rate,channels",
+                "-of", "json", str(path),
+            ],
+            capture_output=True, text=True, check=True,
+            timeout=FFPROBE_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as error:
+        raise TimeoutError(
+            f"ffprobe timed out after {FFPROBE_TIMEOUT_SECONDS} seconds"
+        ) from error
+
     data = json.loads(result.stdout)
     streams = data.get("streams", [])
     video = next((s for s in streams if s.get("codec_type") == "video"), None)
