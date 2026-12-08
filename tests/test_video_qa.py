@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, Mock
 
-from revox_studio.video_qa import inspect
+from revox_studio.video_qa import inspect, FFPROBE_TIMEOUT_SECONDS
 
 
 class VideoQATests(unittest.TestCase):
@@ -55,6 +55,19 @@ class VideoQATests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no audio"):
             self.run_probe(self.probe(), require_audio=True)
         self.assertIsNotNone(self.run_probe(self.probe(audio=True), require_audio=True)["audio"])
+
+    def test_ffprobe_has_a_timeout(self):
+        with patch("revox_studio.video_qa.shutil.which", return_value="/usr/bin/ffprobe"), \
+             patch("revox_studio.video_qa.subprocess.run", return_value=self.probe()) as run:
+            inspect(self.video)
+        self.assertEqual(run.call_args.kwargs["timeout"], FFPROBE_TIMEOUT_SECONDS)
+
+    def test_ffprobe_timeout_has_a_clear_error(self):
+        timeout = __import__("subprocess").TimeoutExpired("ffprobe", FFPROBE_TIMEOUT_SECONDS)
+        with patch("revox_studio.video_qa.shutil.which", return_value="/usr/bin/ffprobe"), \
+             patch("revox_studio.video_qa.subprocess.run", side_effect=timeout):
+            with self.assertRaisesRegex(TimeoutError, "ffprobe timed out"):
+                inspect(self.video)
 
 
 if __name__ == "__main__":
