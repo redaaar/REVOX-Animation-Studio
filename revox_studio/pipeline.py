@@ -6,6 +6,18 @@ import tempfile
 from pathlib import Path
 
 
+BLENDER_TIMEOUT_SECONDS = 20 * 60
+FFMPEG_TIMEOUT_SECONDS = 5 * 60
+
+
+def run_stage(command, stage, timeout):
+    """Run one external tool with a hard limit and a stage-specific error."""
+    try:
+        subprocess.run(command, check=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"{stage} timed out after {timeout} seconds") from None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--blender", default="blender")
@@ -27,7 +39,7 @@ def main():
         ]
         if args.render_preview:
             command += ["--render-preview", str(frames_dir)]
-        subprocess.run(command, check=True)
+        run_stage(command, "Blender scene generation/render", BLENDER_TIMEOUT_SECONDS)
 
         if not args.blend.is_file():
             raise SystemExit(f"Blender did not create the project: {args.blend}")
@@ -44,7 +56,7 @@ def main():
                 "-c:v", "libx264", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", str(args.preview),
             ]
-            subprocess.run(encode, check=True)
+            run_stage(encode, "FFmpeg MP4 encoding", FFMPEG_TIMEOUT_SECONDS)
             if not args.preview.is_file() or args.preview.stat().st_size == 0:
                 raise SystemExit("FFmpeg did not create a non-empty MP4")
             print("PREVIEW_OK", args.preview)
