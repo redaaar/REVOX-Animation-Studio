@@ -14,5 +14,5 @@ or shot jobs rather than simply increasing these preview limits.
 Run the focused checks with:
 
 ```bash
-python -m unittest tests.test_pipeline_stages -v
+python -m unittest discover -s tests -p 'test_pipeline_stages.py' -v
 ```
