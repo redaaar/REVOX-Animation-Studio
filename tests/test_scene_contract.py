@@ -1,0 +1,30 @@
+import unittest
+
+from blender.scene_contract import REQUIRED_BONES, validate_character_contract
+
+
+class CharacterSceneContractTests(unittest.TestCase):
+    def test_complete_starter_scene_passes(self):
+        errors = validate_character_contract(
+            REQUIRED_BONES, {"Basis", "MouthOpen"}, True, 2
+        )
+        self.assertEqual(errors, [])
+
+    def test_reports_missing_rig_and_face_controls(self):
+        errors = validate_character_contract(
+            {"root", "head"}, {"Basis"}, False, 0
+        )
+        self.assertTrue(any("Missing armature bones" in item for item in errors))
+        self.assertIn("Missing MouthOpen shape key", errors)
+        self.assertIn("Missing active camera", errors)
+        self.assertIn("At least one AREA light is required", errors)
+
+    def test_accepts_one_area_light(self):
+        errors = validate_character_contract(
+            REQUIRED_BONES, {"MouthOpen"}, True, 1
+        )
+        self.assertEqual(errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
