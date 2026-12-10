@@ -3,6 +3,7 @@ import argparse,sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
+from scene_contract import validate_character_contract
 def mat(n,c,metal=0):
  m=bpy.data.materials.new(n); m.diffuse_color=(*c,1); m.use_nodes=True
  m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value=(*c,1)
@@ -38,6 +39,18 @@ def main():
  bpy.ops.object.camera_add(location=(3,-6,2.2)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,1))-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
  bpy.ops.object.light_add(type="AREA",location=(1,-4,5)); bpy.context.object.data.energy=700
  bpy.ops.object.light_add(type="AREA",location=(-3,1,2)); bpy.context.object.data.energy=450
+ shape_key_names = set()
+ for obj in bpy.data.objects:
+  if obj.type == "MESH" and obj.data.shape_keys:
+   shape_key_names.update(key.name for key in obj.data.shape_keys.key_blocks)
+ errors = validate_character_contract(
+  [bone.name for bone in rig.data.bones],
+  shape_key_names,
+  scene.camera is not None,
+  sum(1 for obj in scene.objects if obj.type == "LIGHT" and obj.data.type == "AREA"),
+ )
+ if errors:
+  raise RuntimeError("Invalid REVOX starter scene: " + "; ".join(errors))
  out=Path(a.output).resolve(); out.parent.mkdir(parents=True,exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=str(out))
  if a.render_preview:
   frames=Path(a.render_preview).resolve(); frames.mkdir(parents=True,exist_ok=True)
