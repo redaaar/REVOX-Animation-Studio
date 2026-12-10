@@ -20,3 +20,14 @@ remain future work. Piper needs an external Arabic voice model and its quality/l
 checked. FFmpeg assembly has not yet been tested with real episode footage. Full 20–30 minute
 MP4 production has not been rendered or validated. A cloud render requires a separately
 provisioned self-hosted worker; GitHub Actions is not a free GPU render farm.
+
+## Starter scene contract
+
+Before saving the generated `.blend`, the Blender builder now checks that the expected
+root/spine/head and limb bones exist, the `MouthOpen` shape key is present, an active
+camera is assigned, and at least one AREA light exists. A missing component stops scene
+creation with an actionable error instead of saving an incomplete starter asset.
+
+The pure-Python contract is in `blender/scene_contract.py` and is covered by
+`tests/test_scene_contract.py`; these unit tests run in the normal CI suite without
+requiring Blender. The actual Blender scene-generation check runs when the builder runs.
