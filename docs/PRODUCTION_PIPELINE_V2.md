@@ -31,3 +31,12 @@ creation with an actionable error instead of saving an incomplete starter asset.
 The pure-Python contract is in `blender/scene_contract.py` and is covered by
 `tests/test_scene_contract.py`; these unit tests run in the normal CI suite without
 requiring Blender. The actual Blender scene-generation check runs when the builder runs.
+
+
+## Blender script import path
+
+The character builder explicitly adds its own `blender/` directory to `sys.path`
+before importing `scene_contract`. This is required for headless `blender -P`
+execution on clean CI runners, where Blender may not include the script directory
+in Python's module search path. A source-level regression test protects this order;
+the daily workflow additionally exercises the real Blender process.

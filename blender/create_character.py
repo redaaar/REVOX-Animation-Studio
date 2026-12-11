@@ -1,6 +1,8 @@
 """Generate a stylized rigged starter character in Blender."""
 import argparse,sys
 from pathlib import Path
+# Blender does not consistently add the -P script directory to sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy
 from mathutils import Vector
 from scene_contract import validate_character_contract

@@ -1,9 +1,16 @@
 import unittest
+from pathlib import Path
 
 from blender.scene_contract import REQUIRED_BONES, validate_character_contract
 
 
 class CharacterSceneContractTests(unittest.TestCase):
+    def test_blender_script_adds_its_directory_before_local_import(self):
+        source = (Path(__file__).parents[1] / "blender" / "create_character.py").read_text()
+        path_setup = "sys.path.insert(0, str(Path(__file__).resolve().parent))"
+        self.assertIn(path_setup, source)
+        self.assertLess(source.index(path_setup), source.index("from scene_contract import"))
+
     def test_complete_starter_scene_passes(self):
         errors = validate_character_contract(
             REQUIRED_BONES, {"Basis", "MouthOpen"}, True, 2
