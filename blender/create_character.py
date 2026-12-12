@@ -41,10 +41,13 @@ def main():
  bpy.ops.object.camera_add(location=(3,-6,2.2)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,1))-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
  bpy.ops.object.light_add(type="AREA",location=(1,-4,5)); bpy.context.object.data.energy=700
  bpy.ops.object.light_add(type="AREA",location=(-3,1,2)); bpy.context.object.data.energy=450
- shape_key_names = set()
- for obj in bpy.data.objects:
-  if obj.type == "MESH" and obj.data.shape_keys:
-   shape_key_names.update(key.name for key in obj.data.shape_keys.key_blocks)
+ # Validate the facial control on the actual mouth mesh, not on any mesh in the scene.
+ mouth_obj = bpy.data.objects.get("Mouth")
+ shape_key_names = (
+  {key.name for key in mouth_obj.data.shape_keys.key_blocks}
+  if mouth_obj and mouth_obj.type == "MESH" and mouth_obj.data.shape_keys
+  else set()
+ )
  errors = validate_character_contract(
   [bone.name for bone in rig.data.bones],
   shape_key_names,
