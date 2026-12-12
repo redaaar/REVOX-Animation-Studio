@@ -11,6 +11,12 @@ class CharacterSceneContractTests(unittest.TestCase):
         self.assertIn(path_setup, source)
         self.assertLess(source.index(path_setup), source.index("from scene_contract import"))
 
+    def test_mouth_shape_key_is_read_from_the_mouth_mesh_only(self):
+        source = (Path(__file__).parents[1] / "blender" / "create_character.py").read_text()
+        self.assertIn('mouth_obj = bpy.data.objects.get("Mouth")', source)
+        self.assertIn("mouth_obj.data.shape_keys.key_blocks", source)
+        self.assertNotIn("for obj in bpy.data.objects:", source)
+
     def test_complete_starter_scene_passes(self):
         errors = validate_character_contract(
             REQUIRED_BONES, {"Basis", "MouthOpen"}, True, 2
