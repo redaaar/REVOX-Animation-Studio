@@ -23,9 +23,11 @@ provisioned self-hosted worker; GitHub Actions is not a free GPU render farm.
 
 ## Starter scene contract
 
-Before saving the generated `.blend`, the Blender builder now checks that the expected
-root/spine/head and limb bones exist, the `MouthOpen` shape key is present, an active
-camera is assigned, and at least one AREA light exists. A missing component stops scene
+Before saving the generated `.blend`, the Blender builder checks that the expected
+root/spine/head and limb bones exist, the `MouthOpen` shape key belongs specifically
+to the `Mouth` mesh, an active camera is assigned, and at least one AREA light exists.
+This avoids a false pass when an unrelated mesh happens to contain a shape key with
+the same name. A missing component stops scene
 creation with an actionable error instead of saving an incomplete starter asset.
 
 The pure-Python contract is in `blender/scene_contract.py` and is covered by
