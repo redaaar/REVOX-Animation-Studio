@@ -42,3 +42,11 @@ before importing `scene_contract`. This is required for headless `blender -P`
 execution on clean CI runners, where Blender may not include the script directory
 in Python's module search path. A source-level regression test protects this order;
 the daily workflow additionally exercises the real Blender process.
+
+## Procedural mouth idle animation
+
+The starter character now keys the existing `MouthOpen` shape-key value at a few
+points during its 48-frame idle preview. This is only a procedural visual pulse to
+prove that the facial control is animated and renderable; it is **not** dialogue-
+synchronized animation, phoneme recognition, or Arabic lip-sync. Audio-driven
+visemes remain future work and must be driven by timestamped speech data.
