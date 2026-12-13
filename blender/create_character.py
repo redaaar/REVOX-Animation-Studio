@@ -36,6 +36,11 @@ def main():
  scene=bpy.context.scene; scene.frame_start=1; scene.frame_end=48; scene.render.fps=24
  for f,ang in ((1,0),(24,.035),(48,0)):
   rig.pose.bones["head"].rotation_mode="XYZ"; rig.pose.bones["head"].rotation_euler[1]=ang; rig.pose.bones["head"].keyframe_insert(data_path="rotation_euler",frame=f)
+ # Procedural idle pulse only; audio-driven lip-sync remains a separate feature.
+ mouth_key = mouth.data.shape_keys.key_blocks["MouthOpen"]
+ for frame, value in ((1, 0.0), (12, 0.12), (24, 0.0), (36, 0.08), (48, 0.0)):
+  mouth_key.value = value
+  mouth_key.keyframe_insert(data_path="value", frame=frame)
  scene.render.engine=a.engine; scene.render.resolution_x=1280; scene.render.resolution_y=720; scene.render.resolution_percentage=50
  if a.engine=="CYCLES": scene.cycles.device="CPU"; scene.cycles.samples=8
  bpy.ops.object.camera_add(location=(3,-6,2.2)); cam=bpy.context.object; cam.rotation_euler=(Vector((0,0,1))-cam.location).to_track_quat("-Z","Y").to_euler(); scene.camera=cam
