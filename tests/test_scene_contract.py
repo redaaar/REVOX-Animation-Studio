@@ -17,6 +17,13 @@ class CharacterSceneContractTests(unittest.TestCase):
         self.assertIn("mouth_obj.data.shape_keys.key_blocks", source)
         self.assertNotIn("for obj in bpy.data.objects:", source)
 
+    def test_mouth_idle_animation_keys_the_shape_key_value(self):
+        source = (Path(__file__).parents[1] / "blender" / "create_character.py").read_text()
+        self.assertIn('mouth_key = mouth.data.shape_keys.key_blocks["MouthOpen"]', source)
+        self.assertIn('mouth_key.keyframe_insert(data_path="value", frame=frame)', source)
+        self.assertIn("(12, 0.12)", source)
+        self.assertIn("(24, 0.0)", source)
+
     def test_complete_starter_scene_passes(self):
         errors = validate_character_contract(
             REQUIRED_BONES, {"Basis", "MouthOpen"}, True, 2
