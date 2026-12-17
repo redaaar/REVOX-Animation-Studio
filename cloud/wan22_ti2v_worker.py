@@ -79,6 +79,7 @@ def main() -> int:
         "--offload_model", "True",
         "--convert_model_dtype",
         "--t5_cpu",
+        "--sample_steps", str(args.steps),
         "--image", str(image),
         "--prompt", args.prompt,
         "--save_file", str(output),
