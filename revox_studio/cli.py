@@ -12,11 +12,11 @@ def create_episode(title: str, number: int, root: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=False)
     manifest = {
         "project": "REVOX Animation Studio", "episode_number": number,
-        "title": title, "language": "ar", "format": "3D animation",
+        "title": title, "language": "ar", "format": "2D + 3D animation",
         "target_duration_minutes": 25, "status": "planning",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "pipeline": {k: "pending" for k in
-            ("script", "storyboard", "assets", "animation", "voice", "render", "edit", "review")}
+            ("script", "storyboard", "assets", "ai_video", "animation", "voice", "render", "edit", "review")}
     }
     (folder / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (folder / "story.md").write_text(
