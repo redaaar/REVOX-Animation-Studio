@@ -33,3 +33,17 @@ A render worker must be separately provisioned and registered as a self-hosted G
 runner. GitHub Actions is not a guaranteed free GPU render farm. The current character is
 starter geometry; professional sculpting, skin deformation, full facial expressions, Arabic
 viseme alignment and production-quality animation remain under development.
+
+## AI video generation (cloud GPU)
+
+The accepted 2D + 3D workflow and model/licensing notes are in [docs/AI_VIDEO_ENGINE.md](docs/AI_VIDEO_ENGINE.md).
+The first image + text shot worker uses the Apache-2.0 [Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) model:
+
+```bash
+# Run on a CUDA cloud worker with at least 24 GB VRAM.
+python -m pip install torch huggingface_hub
+python cloud/wan22_ti2v_worker.py --image production/assets/character.png --prompt "A friendly cartoon hero waves, smiles and turns toward the camera in a sunny Moroccan village." --output production/renders/shot-001.mp4
+python -m revox_studio.video_qa production/renders/shot-001.mp4 --min-duration 1
+```
+
+This is a short-shot proof of pipeline, not a full episode renderer. Free GPU availability is not guaranteed; see the model notes before provisioning compute.
