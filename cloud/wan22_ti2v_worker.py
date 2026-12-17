@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--image", required=True, help="Path to the character/reference image")
     parser.add_argument("--prompt", required=True, help="Describe the desired shot motion and scene in English")
     parser.add_argument("--output", default="production/renders/wan-shot.mp4", help="Output MP4 path")
-    parser.add_argument("--size", default="832*480", help="Wan width*height; start small for the first test")
+    parser.add_argument("--size", default="1280*704", help="Wan supported width*height size (default official 720p landscape)")
     parser.add_argument("--steps", type=int, default=30)
     parser.add_argument("--repo-dir", default=".cache/Wan2.2")
     args = parser.parse_args()
@@ -59,11 +59,12 @@ def main() -> int:
             shutil.rmtree(repo_dir)
         run(["git", "clone", "--depth", "1", REPO_URL, str(repo_dir)])
 
+    run([sys.executable, "-m", "pip", "install", "-r", "requirements.txt"], cwd=repo_dir)
     try:
         from huggingface_hub import snapshot_download
     except ImportError:
-        print("Install huggingface_hub: pip install -U huggingface_hub", file=sys.stderr)
-        return 2
+        run([sys.executable, "-m", "pip", "install", "-U", "huggingface_hub"])
+        from huggingface_hub import snapshot_download
 
     model_dir = repo_dir / "Wan2.2-TI2V-5B"
     snapshot_download(repo_id=MODEL_ID, local_dir=str(model_dir))
